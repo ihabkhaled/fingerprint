@@ -225,7 +225,7 @@ module.exports.checkNotEventTCP = (data)=> {
     const event = data.readUIntLE(4,2)
     return event === COMMANDS.EF_ATTLOG && commandId === COMMANDS.CMD_REG_EVENT
   }catch(err){
-    log(`[228] : ${err.toString()} ,${data.toString('hex')} `)
+    // log(`[228] : ${err.toString()} ,${data.toString('hex')} `)
     return false 
   }
 }

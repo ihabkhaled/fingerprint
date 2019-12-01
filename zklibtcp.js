@@ -22,7 +22,7 @@ class ZKLibTCP {
     }   
 
     getSocketStatus(){
-      console.log('check getSOcketStatus', this.socket.remoteAddress)
+      // console.// log('check getSOcketStatus', this.socket.remoteAddress)
     }
 
     createSocket(cbError , cbClose){
@@ -30,7 +30,7 @@ class ZKLibTCP {
         this.socket = new net.Socket()
 
         this.socket.on('error',err => {
-          console.log('error tcp', err)
+          // console.// log('error tcp', err)
           reject(err)
           cbError && cbError(err)
         })
@@ -41,7 +41,7 @@ class ZKLibTCP {
         })
 
         this.socket.on('close', (err)=>{
-          console.log('check closed')
+          // console.// log('check closed')
           this.socket = null;
           cbClose  && cbClose('tcp')
         })
@@ -319,7 +319,7 @@ class ZKLibTCP {
         try{
           data = await this.readWithBuffer(REQUEST_DATA.GET_USERS)
         }catch(err){
-          log(`[314] ${err.toString()}`)
+          // log(`[314] ${err.toString()}`)
           return { data: [], err: err.toString()}
         }
 
@@ -340,7 +340,7 @@ class ZKLibTCP {
         return { data: users, err:data.err} 
       }catch(err){
 
-        log(`[335] ${err.toString()}`)
+        // log(`[335] ${err.toString()}`)
         return {data: [] , err: err.toString() }
       }
 
@@ -357,7 +357,7 @@ class ZKLibTCP {
           data = await this.readWithBuffer(REQUEST_DATA.GET_ATTENDANCE_LOGS,cb)
         }catch(err){
 
-          log(`[352] ${err.toString()}`)
+          // log(`[352] ${err.toString()}`)
           return { data: [], err: err.toString()}
         }
 
@@ -379,7 +379,7 @@ class ZKLibTCP {
         return { data: records , err: data.err}
       }catch(err){
 
-        log(`[374] ${err.toString()}`)
+        // log(`[374] ${err.toString()}`)
         return {data: [] , err: err.toString() }
       }
  
@@ -402,7 +402,7 @@ class ZKLibTCP {
           await this.executeCmd(COMMANDS.CMD_EXIT, '')
         }catch(err){
 
-          log(`[397] ${err.toString()}`)
+          // log(`[397] ${err.toString()}`)
         }
        
         return await this.closeSocket()

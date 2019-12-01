@@ -20,7 +20,7 @@ const test = async () => {
         await zkInstance.createSocket()
     } catch (e) {
         if (e.code === 'EADDRINUSE') {
-            console.log('eeee', e)
+            console.// log('eeee', e)
         }
     }
 
@@ -36,13 +36,13 @@ const test = async () => {
 
     await zkInstance.getRealTimeLogs((data)=>{
         // do something when some checkin 
-        console.log(data)
+        console.// log(data)
     })
 
 
-    console.log('check attendances',attendances )
+    console.// log('check attendances',attendances )
 
-    console.log('check users', users)
+    console.// log('check users', users)
 
     // Using it when you don't want to connect to biometrix device anymore
     // await zkInstance.disconnect()

@@ -29,7 +29,7 @@ class ZKLibUDP {
         this.socket = dgram.createSocket('udp4');
         this.socket.setMaxListeners(Infinity)
         this.socket.once('error',err => {
-          console.log('error udp', err)
+          // console.// log('error udp', err)
           reject(err)
           cbError && cbError(err)
         })
@@ -296,7 +296,7 @@ class ZKLibUDP {
           data = await this.readWithBuffer(REQUEST_DATA.GET_USERS)
         }catch(err){
 
-          log(`[298] ${err.toString()}`)
+          // log(`[298] ${err.toString()}`)
           return { data: [] , err: err.toString()}
         }
 
@@ -317,7 +317,7 @@ class ZKLibUDP {
         return {data: users , err: data.err} 
       }catch(err){
 
-        log(`[317] ${err.toString()}`)
+        // log(`[317] ${err.toString()}`)
         return { data: [], err: err.toString()}
       }
     }
@@ -365,7 +365,7 @@ class ZKLibUDP {
         }      
       }catch(err){
 
-        log(`[363] ${err.toString()}`)
+        // log(`[363] ${err.toString()}`)
         return {data: [] , err: err.toString() }
       }
     }
@@ -401,7 +401,7 @@ class ZKLibUDP {
         try{
           await this.executeCmd(COMMANDS.CMD_EXIT, '')
         } catch(err){
-          log(`[384] ${err.toString()}`)
+          // log(`[384] ${err.toString()}`)
         }
         return await this.closeSocket()
     }

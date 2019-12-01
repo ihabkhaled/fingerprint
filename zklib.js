@@ -26,11 +26,11 @@ class ZKLib {
             }      
             this.connectionType = 'tcp'
         }catch(err){
-            console.log('check err', err)
+            // console.// log('check err', err)
             try{
                 await this.zklibTcp.disconnect()
             }catch(err){
-                log(`[32] ${err.toString()}`)
+                // log(`[32] ${err.toString()}`)
             }
 
             try {
@@ -49,7 +49,7 @@ class ZKLib {
                         this.zklibUdp.socket = null
                         this.zklibTcp.socket = null
                     }catch(err){
-                        log(`[47] ${err.toString()}`)
+                        // log(`[47] ${err.toString()}`)
                     }
                 }else{
                     this.connectionType = 'udp'
