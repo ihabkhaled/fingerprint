@@ -1,4 +1,4 @@
-const ZKLibTCP = require('./zklibtcp')
+// const ZKLibTCP = require('./zklibtcp')
 const ZKLibUDP = require('./zklibudp')
 
 const { log } = require('./helpers/errorLog')
@@ -7,7 +7,7 @@ class ZKLib {
     constructor(ip, port, timeout , inport){
         this.connectionType = null
 
-        this.zklibTcp = new ZKLibTCP(ip,port,timeout) 
+        // this.zklibTcp = new ZKLibTCP(ip,port,timeout) 
         this.zklibUdp = new ZKLibUDP(ip,port,timeout , inport) 
         this.interval = null 
         this.timer = null
@@ -17,21 +17,21 @@ class ZKLib {
     async createSocket(cbErr, cbClose){
         if(!this.connectionType){
 
-        }
-        try{
+            }
+        /* try{
             if(!this.zklibTcp.socket){
 
                 await this.zklibTcp.createSocket(cbErr,cbClose)
                 await this.zklibTcp.connect()
             }      
-            this.connectionType = 'tcp'
-        }catch(err){
+            this.connectionType = 'tcp' */
+        //}catch(err){
             // console.// log('check err', err)
-            try{
+            /* try{
                 await this.zklibTcp.disconnect()
             }catch(err){
                 // log(`[32] ${err.toString()}`)
-            }
+            } */
 
             try {
                 if(!this.zklibUdp.socket){
@@ -47,7 +47,7 @@ class ZKLib {
                     try{
                         await this.zklibUdp.disconnect()
                         this.zklibUdp.socket = null
-                        this.zklibTcp.socket = null
+                        // this.zklibTcp.socket = null
                     }catch(err){
                         // log(`[47] ${err.toString()}`)
                     }
@@ -56,17 +56,17 @@ class ZKLib {
                 }
                 
             }
-        }
+        //}
     }
 
     async getUsers(){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.getUsers()
                 }else{
                     return {data: [] , err: `Socket isn't connected !`}
-                }
+                } */
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.getUsers()
@@ -80,12 +80,12 @@ class ZKLib {
 
     async getAttendances(ip, cb){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.getAttendances(ip,cb)
                 }else{
                     return {data: [] , err: `Socket isn't connected !`}
-                }
+                } */
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.getAttendances(ip,cb)
@@ -99,12 +99,12 @@ class ZKLib {
 
     async getRealTimeLogs(cb){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.getRealTimeLogs(cb)
                 }else{
                     return { err: `Socket isn't connected !`}
-                }
+                } */
                 
             case 'udp':
                 if(this.zklibUdp.socket){
@@ -119,8 +119,8 @@ class ZKLib {
 
     async disconnect(){
         switch(this.connectionType){
-            case 'tcp':
-                return await this.zklibTcp.disconnect()
+            /* case 'tcp':
+                return await this.zklibTcp.disconnect() */
             case 'udp':
                 return await this.zklibUdp.disconnect()
             default:
@@ -130,8 +130,8 @@ class ZKLib {
 
     async freeData(){
         switch(this.connectionType){
-            case 'tcp':
-                return await this.zklibTcp.freeData()
+            /* case 'tcp':
+                return await this.zklibTcp.freeData() */
             case 'udp':
                 return await this.zklibUdp.freeData()
             default:
@@ -142,12 +142,12 @@ class ZKLib {
 
     async disableDevice(){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.disableDevice()
                 }else{
                     return { err: `Socket isn't connected !`}
-                }
+                } */
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.disableDevice()
@@ -162,12 +162,12 @@ class ZKLib {
 
     async enableDevice(){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.enableDevice()
                 }else{
                     return { err: `Socket isn't connected !`}
-                }  
+                }   */
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.enableDevice()
@@ -182,12 +182,12 @@ class ZKLib {
 
     async getInfo(){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.getInfo()
                 }else{
                     return { err: `Socket isn't connected !`}
-                }  
+                }  */ 
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.getInfo()
@@ -199,15 +199,28 @@ class ZKLib {
         }
     }
 
+    async getInfo2(){
+        switch(this.connectionType){
+            case 'udp':
+                if(this.zklibUdp.socket){
+                    return await this.zklibUdp.getInfo2()
+                }else{
+                    return { err: `Socket isn't connected !`}
+                }
+            default:
+                return
+        }
+    }
+
 
     async getSocketStatus(){
         switch(this.connectionType){
-            case 'tcp':
+            /* case 'tcp':
                 if(this.zklibTcp.socket){
                     return await this.zklibTcp.getSocketStatus()
                 }else{
                     return { err: `Socket isn't connected !`}
-                }  
+                } */  
             case 'udp':
                 if(this.zklibUdp.socket){
                     return await this.zklibUdp.getSocketStatus()

@@ -389,6 +389,17 @@ class ZKLibUDP {
       }
     }
 
+    async getInfo2(){
+      const data = await this.executeCmd(COMMANDS.CMD_USERTEMP_RRQ,'')
+      try{
+        return {
+         the : data.readUIntLE(3,4)
+        }
+      }catch(err){
+        return {}
+      }
+    }
+
     async disableDevice(){
        return await this.executeCmd(COMMANDS.CMD_DISABLEDEVICE, REQUEST_DATA.DISABLE_DEVICE )
     }
