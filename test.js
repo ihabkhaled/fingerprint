@@ -9,7 +9,8 @@ let zkInstance = new ZKLib('192.168.1.201', 4370, 10000, 4370);
 let zkInstance2 = new ZKLib('192.168.1.201', 4370, 10000, 4370);
 var i = 1;
 
-// get the attendance
+// get the attendance route
+// http://localhost:8000/getAttendances/?startDate=2019-11-27T13:30:22&endDate=2019-12-04T13:30:22
 app.get("/getAttendances", (req, res) => {
     try {
         let { startDate, endDate } = req.query;
@@ -27,9 +28,14 @@ app.get("/getAttendances", (req, res) => {
             throw exception;
         }
 
-        //Check if the date string match --> YYYY-mm-ddTHH:MM:SS
+        //Regular expression to check if the date string match --> YYYY-mm-ddTHH:MM:SS
         var matchStart = startDate.match(/^(\d{4})\-(\d{2})\-(\d{2})\T(\d{2}):(\d{2}):(\d{2})$/);
         var matchEnd = startDate.match(/^(\d{4})\-(\d{2})\-(\d{2})\T(\d{2}):(\d{2}):(\d{2})$/);
+
+        //Regular expression to check if the date string match --> YYYY-mm-dd HH:MM:SS
+        /*var matchStart = startDate.match(/^(\d{4})\-(\d{2})\-(\d{2})\ (\d{2}):(\d{2}):(\d{2})$/);
+          var matchEnd = startDate.match(/^(\d{4})\-(\d{2})\-(\d{2})\ (\d{2}):(\d{2}):(\d{2})$/); */
+
         //Check if matched the string
         if (!matchStart) {
             res.json({ "error": "Wrong Start Date Format" });
@@ -43,7 +49,7 @@ app.get("/getAttendances", (req, res) => {
             throw exception;
         }
 
-        //Convert them to a date
+        //Convert them to a date type, so we can compare between them
         startDate = new Date(startDate);
         endDate = new Date(endDate);
 
@@ -54,11 +60,14 @@ app.get("/getAttendances", (req, res) => {
             throw exception;
         }
 
+        //If conversion is wrong (wrong date for example : 33/11/2019)
         if (isNaN(endDate.getTime())) {
             res.json({ "error": "Wrong End Date" });
             res.end();
             throw exception;
         }
+
+        //After all the validations if they are ok then we will proceed to get the data
 
         //Run function now
         const test = async() => {
@@ -66,11 +75,14 @@ app.get("/getAttendances", (req, res) => {
             i++;
 
             try {
+                //disconnect if there is zkInstance2 (Realtime instance)
+                //We should disconnect to initialize the instance to get the data
                 await zkInstance2.disconnect()
             } catch (e) {
 
             }
 
+            //Create socket
             try {
                 await zkInstance.getSocketStatus()
 
@@ -80,25 +92,29 @@ app.get("/getAttendances", (req, res) => {
             }
 
             const attendances = await zkInstance.getAttendances('192.168.1.201', (percent, total) => {
-                console.log("perc : " + percent);
-                console.log("total : " + total);
                 //this callbacks take params is the percent of data downloaded and total data need to download 
             })
 
-            /* const info = await zkInstance.getInfo();
-            const info2 = await zkInstance.getInfo2(); */
-
+            //
             let newUsers = [];
             for (let user of attendances.data) {
+                //Exclude the out of range date
+                //Include the data in the date range we entered
                 if (new Date(user.recordTime) >= startDate && new Date(user.recordTime) <= endDate)
                     newUsers.push({ "deviceUserId": user.deviceUserId, "recordTime": new Date(user.recordTime) })
             }
-            res.json({ attendances });
-            // res.json({ info , info2 });
+            //If there is no data found
+            if (newUsers.length <= 0) {
+                res.json({ "Error": "No data found." });
+            } else { //if there is data found, show it
+                res.json({ newUsers });
+            }
 
+            //Disconnect this instance
             await zkInstance.disconnect()
 
             try {
+                //reintialize the realtime again
                 getRealLogs();
             } catch (e) {
 
@@ -112,7 +128,7 @@ app.get("/getAttendances", (req, res) => {
 });
 
 
-//Get the users in fingerprint device
+//Get the users route
 app.get("/getAllUsers", (req, res) => {
     const test = async() => {
 
@@ -130,11 +146,28 @@ app.get("/getAllUsers", (req, res) => {
 
         }
 
+        //get all users in this instance
         const users = await zkInstance.getUsers()
-        res.json({ users });
+        let newUsers = [];
+        //loop on users data came from the device
+        for (let user of users.data) {
+            //This could be dynamic , this filters the user above the id X
+            //For example if we have 5000 users
+            // This will exclude users ID less than 2000
+            //push the data into new array
+            if (user.uid > 2000)
+                newUsers.push({ "uid": user.uid, "name": user.name })
+        }
+        //If there is no data found
+        if (newUsers.length <= 0) {
+            res.json({ "Error": "No data found." });
+        } else { //if there is data found, show it
+            res.json({ newUsers });
+        }
 
         await zkInstance.disconnect()
 
+        //reintialize the realtime again
         try {
             getRealLogs();
         } catch (e) {
@@ -147,14 +180,17 @@ app.get("/getAllUsers", (req, res) => {
     test()
 });
 
+//realtime function
 var getRealLogs = async() => {
 
     try {
+        //disconnect the normal instance (get data) if exists
         await zkInstance.disconnect()
     } catch (e) {
 
     }
 
+    //connect
     try {
         await zkInstance2.getSocketStatus()
 
@@ -163,11 +199,14 @@ var getRealLogs = async() => {
 
     }
 
+    //log the data
     zkInstance2.getRealTimeLogs((data) => {
-            console.log(data)
-        })
+        console.log(data)
+    })
 
 }
 getRealLogs();
 
+//server port
+//http://localhost:8000
 app.listen(8000);

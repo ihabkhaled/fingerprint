@@ -1,3 +1,5 @@
+//I commented all TCP codes to neglect it and connect directly to udp which is faster
+
 // const ZKLibTCP = require('./zklibtcp')
 const ZKLibUDP = require('./zklibudp')
 
