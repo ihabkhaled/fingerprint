@@ -2,6 +2,7 @@ var express = require("express");
 var app = express();
 app.use(express.json());
 
+//IPs should be the same for the 2 instances
 const ZKLib = require('./zklib')
 let zkInstance = new ZKLib('192.168.1.201', 4370, 10000, 4370);
 
@@ -96,18 +97,18 @@ app.get("/getAttendances", (req, res) => {
             })
 
             //
-            let newUsers = [];
+            let filteredAttendance = [];
             for (let user of attendances.data) {
                 //Exclude the out of range date
                 //Include the data in the date range we entered
                 if (new Date(user.recordTime) >= startDate && new Date(user.recordTime) <= endDate)
-                    newUsers.push({ "deviceUserId": user.deviceUserId, "recordTime": new Date(user.recordTime) })
+                    filteredAttendance.push({ "deviceUserId": user.deviceUserId, "recordTime": new Date(user.recordTime) })
             }
             //If there is no data found
-            if (newUsers.length <= 0) {
+            if (filteredAttendance.length <= 0) {
                 res.json({ "Error": "No data found." });
             } else { //if there is data found, show it
-                res.json({ newUsers });
+                res.json({ filteredAttendance });
             }
 
             //Disconnect this instance
@@ -129,55 +130,100 @@ app.get("/getAttendances", (req, res) => {
 
 
 //Get the users route
-app.get("/getAllUsers", (req, res) => {
-    const test = async() => {
+app.get("/getUsers", (req, res) => {
+    try {
+        let userIDLimit = req.query.userid;
+        let getAll = true;
 
-        try {
-            await zkInstance2.disconnect()
-        } catch (e) {
-
+        //Check if the userID limit is empty
+        // if empty all users will be retrieved
+        if (!userIDLimit) {
+            getAll = true;
+        } else { //Check if the user id is entered
+            if (isNaN(userIDLimit)) {
+                res.json({ "error": "User ID is wrong" });
+                res.end();
+                throw exception;
+            } else {
+                getAll = false;
+            }
         }
 
-        try {
-            await zkInstance.getSocketStatus()
+        const test = async() => {
 
-            await zkInstance.createSocket()
-        } catch (e) {
+            try {
+                await zkInstance2.disconnect()
+            } catch (e) {
 
+            }
+
+            try {
+                await zkInstance.getSocketStatus()
+
+                await zkInstance.createSocket()
+            } catch (e) {
+
+            }
+
+            //get all users in this instance
+            const users = await zkInstance.getUsers()
+            if (!getAll) {
+                let newUsers = [];
+                //loop on users data came from the device
+                for (let user of users.data) {
+                    //This could be dynamic , this filters the user above the id X
+                    //For example if we have 5000 users
+                    // This will exclude users ID less than 2000
+                    //push the data into new array
+                    if (user.uid > userIDLimit) {
+                        newUsers.push({ "uid": user.uid, "name": user.name })
+                    }
+                }
+                //Order them by ID
+                newUsers.sort(function(a, b) {
+                    return a.uid - b.uid
+                });
+                //If there is no data found
+                if (newUsers.length <= 0) {
+                    res.json({ "Error": "No data found after user:" + userIDLimit + "." });
+                } else { //if there is data found, show it
+                    res.json({ newUsers });
+                }
+            } else {
+                let newUsers = [];
+                //loop on users data came from the device
+                for (let user of users.data) {
+                    //push the data into new array
+                    newUsers.push({ "uid": user.uid, "name": user.name })
+                }
+                //Order them by ID
+                newUsers.sort(function(a, b) {
+                    return a.uid - b.uid
+                });
+                //If there is no data found
+                if (newUsers.length <= 0) {
+                    res.json({ "Error": "No data found." });
+                } else { //if there is data found, show it
+                    res.json({ newUsers });
+                }
+            }
+
+            await zkInstance.disconnect()
+
+            //reintialize the realtime again
+            try {
+                getRealLogs();
+            } catch (e) {
+
+            }
+
+            res.end();
         }
 
-        //get all users in this instance
-        const users = await zkInstance.getUsers()
-        let newUsers = [];
-        //loop on users data came from the device
-        for (let user of users.data) {
-            //This could be dynamic , this filters the user above the id X
-            //For example if we have 5000 users
-            // This will exclude users ID less than 2000
-            //push the data into new array
-            if (user.uid > 2000)
-                newUsers.push({ "uid": user.uid, "name": user.name })
-        }
-        //If there is no data found
-        if (newUsers.length <= 0) {
-            res.json({ "Error": "No data found." });
-        } else { //if there is data found, show it
-            res.json({ newUsers });
-        }
+        test()
+    } catch (e) {
 
-        await zkInstance.disconnect()
-
-        //reintialize the realtime again
-        try {
-            getRealLogs();
-        } catch (e) {
-
-        }
-
-        res.end();
     }
-
-    test()
 });
 
 //realtime function

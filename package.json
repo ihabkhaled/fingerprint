@@ -4,7 +4,8 @@
   "description": "light weight module for connect to biometrix device",
   "main": "zklib.js",
   "scripts": {
-    "test": "node test"
+    "test": "node test",
+    "start": "node test"
   },
   "repository": {
     "type": "git",
